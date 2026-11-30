@@ -1,0 +1,533 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIMHA AI Developer Studio</title>
+<style>
+:root{
+ --bg:#0b1020;--panel:#121a2d;--panel2:#19243a;
+ --line:#2a3852;--text:#edf3ff;--muted:#9aabc5;
+ --blue:#3978ee;--green:#36c98b;--red:#ef6464;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:14px Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);
+ background:var(--panel2);color:var(--text);
+ border-radius:7px;padding:9px 12px}
+button:hover{border-color:var(--blue)}
+.primary{background:var(--blue);border-color:var(--blue)}
+header{height:58px;background:#10182a;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;padding:0 15px}
+.logo{font-size:18px;font-weight:bold}
+.logo span{color:#65a1ff}
+.status{font-size:11px;color:var(--green)}
+.app{display:grid;grid-template-columns:220px 1fr;
+ min-height:calc(100vh - 58px)}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);
+ padding:12px;overflow:auto}
+.sidebar h4{color:var(--muted);font-size:11px;margin:18px 7px 8px}
+.nav{display:block;width:100%;text-align:left;margin:4px 0;
+ background:transparent;border-color:transparent}
+.nav.active{background:#243a60;border-color:#34578c}
+.main{min-width:0;padding:16px;overflow:auto}
+.page{display:none}.page.active{display:block}
+h2{font-size:20px;margin:4px 0 8px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);
+ border-radius:10px;padding:14px;margin-bottom:13px;min-width:0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+input,textarea,select{width:100%;background:#0b1424;color:var(--text);
+ border:1px solid var(--line);border-radius:7px;padding:10px;outline:none}
+textarea{resize:vertical;min-height:100px;font-family:monospace}
+input:focus,textarea:focus{border-color:var(--blue)}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+.editor-layout{display:grid;grid-template-columns:180px 1fr;gap:10px}
+.file-list button{display:block;width:100%;text-align:left;margin:4px 0}
+#code{height:390px;white-space:pre;tab-size:2}
+#preview{width:100%;height:350px;background:white;border:0;border-radius:6px}
+.output{background:#080e19;border:1px solid var(--line);border-radius:8px;
+ padding:12px;min-height:100px;white-space:pre-wrap;overflow-wrap:anywhere;
+ color:#b7e5ca;font-family:monospace;font-size:12px}
+.chatbox{height:310px;overflow:auto;background:#0b1424;
+ border:1px solid var(--line);border-radius:8px;padding:10px}
+.msg{padding:10px;margin:8px 0;border-radius:8px;
+ background:#1b2a43;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{background:#234477}
+.badge{font-size:11px;padding:4px 7px;border-radius:5px;
+ background:#263d61;color:#b9d5ff}
+.muted{color:var(--muted);font-size:12px}
+.stat{font-size:23px;font-weight:bold;margin-top:8px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:800px){
+ .app{grid-template-columns:1fr}
+ .sidebar{border-right:0;border-bottom:1px solid var(--line)}
+ .nav{display:inline-block;width:auto;font-size:12px;margin:3px}
+ .sidebar h4{margin:12px 4px 5px}
+ .grid2,.grid3{grid-template-columns:1fr}
+ .editor-layout{grid-template-columns:1fr}
+ #code{height:330px}
+ .main{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">SIMHA <span>AI</span> Developer Studio</div>
+ <div class="status" id="connection">● Workspace Ready</div>
+</header>
+
+<div class="app">
+<aside class="sidebar">
+ <h4>DEVELOPMENT</h4>
+ <button class="nav active" data-page="chat">✦ AI Chat + Editor</button>
+ <button class="nav" data-page="preview">◫ Live Preview</button>
+
+ <h4>BACKEND TOOLS</h4>
+ <button class="nav" data-page="backend">▣ Backend Manager</button>
+ <button class="nav" data-page="database">▤ Database Manager</button>
+ <button class="nav" data-page="terminal">⌘ Terminal</button>
+ <button class="nav" data-page="packages">▦ Package Manager</button>
+
+ <h4>QUALITY</h4>
+ <button class="nav" data-page="testing">✓ Automatic Testing</button>
+ <button class="nav" data-page="debug">⚙ Debugging</button>
+
+ <h4>DEPLOYMENT</h4>
+ <button class="nav" data-page="github">⑂ GitHub</button>
+ <button class="nav" data-page="deploy">▲ Deployment</button>
+ <button class="nav" data-page="android">▣ Android APK</button>
+</aside>
+
+<main class="main">
+
+<!-- PHASE 1 -->
+<section class="page active" id="chat">
+ <h2>AI Development Workspace</h2>
+ <p class="sub">Phase 1 · AI Chat · Code Editor · Project Files</p>
+
+ <div class="grid2">
+  <div class="card">
+   <h3>AI Developer Chat</h3>
+   <div class="chatbox" id="messages">
+    <div class="msg">Welcome to SIMHA AI Developer Studio.
+Describe your application idea.</div>
+   </div>
+   <label>Your Prompt</label>
+   <textarea id="prompt" placeholder="Build a business management application..."></textarea>
+   <div class="row">
+    <button class="primary" onclick="sendAI()">Send to AI</button>
+    <span class="muted">Uses /api/chat</span>
+   </div>
+  </div>
+
+  <div class="card">
+   <h3>Project Files</h3>
+   <div class="row">
+    <input id="newFileName" placeholder="example.html">
+    <button onclick="newFile()">Add</button>
+   </div>
+   <div class="file-list" id="fileList"></div>
+   <hr>
+   <div class="muted">Files currently save in this browser.</div>
+   <button onclick="downloadProject()">Download Project Files</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="row">
+   <h3 style="flex:1">Code Editor</h3>
+   <span class="badge" id="activeFile">index.html</span>
+  </div>
+  <textarea id="code" spellcheck="false"></textarea>
+  <div class="row">
+   <button onclick="saveCode()">Save Code</button>
+   <button class="primary" onclick="runPreview()">Run Preview</button>
+   <button onclick="downloadCurrent()">Download File</button>
+  </div>
+ </div>
+</section>
+
+<!-- PHASE 2 -->
+<section class="page" id="preview">
+ <h2>Live Preview + AI Code Editing</h2>
+ <p class="sub">Phase 2 · Preview your application and request AI code changes.</p>
+ <div class="card">
+  <div class="row">
+   <button class="primary" onclick="runPreview()">Refresh Preview</button>
+   <button onclick="go('chat')">Open Code Editor</button>
+  </div>
+  <iframe id="livePreview" sandbox="allow-scripts"></iframe>
+ </div>
+ <div class="card">
+  <h3>AI Code Editing</h3>
+  <textarea id="editPrompt" placeholder="Example: Make the buttons blue and improve mobile layout."></textarea>
+  <button class="primary" onclick="editWithAI()">Ask AI to Edit Code</button>
+  <p class="muted">AI suggestions are shown for review. Apply changes only after checking them.</p>
+  <div class="output" id="editResult">AI edit suggestions will appear here.</div>
+ </div>
+</section>
+
+<!-- PHASE 3 -->
+<section class="page" id="backend">
+ <h2>Backend Manager</h2>
+ <p class="sub">Phase 3 · API and server configuration workspace.</p>
+ <div class="grid2">
+  <div class="card">
+   <h3>API Request Tester</h3>
+   <label>Method</label>
+   <select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+   <label>API URL</label>
+   <input id="apiUrl" placeholder="https://example.com/api">
+   <label>JSON Body</label>
+   <textarea id="apiBody">{ "name": "SIMHA" }</textarea>
+   <button class="primary" onclick="testAPI()">Send Request</button>
+  </div>
+  <div class="card">
+   <h3>API Response</h3>
+   <div class="output" id="apiResult">Waiting for request...</div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Backend Configuration</h3>
+  <p class="muted">Backend service, environment variables and server routes will be connected in a later implementation step.</p>
+  <span class="badge">Configuration UI</span>
+  <span class="badge">Not connected</span>
+ </div>
+</section>
+
+<!-- DATABASE -->
+<section class="page" id="database">
+ <h2>Database Manager</h2>
+ <p class="sub">Phase 3 · SQL workspace and database design.</p>
+ <div class="card">
+  <label>Database Type</label>
+  <select id="dbType"><option>Cloudflare D1 (SQLite)</option><option>SQLite</option><option>PostgreSQL</option></select>
+  <label>SQL Query</label>
+  <textarea id="sql">CREATE TABLE IF NOT EXISTS products (
+ id INTEGER PRIMARY KEY,
+ name TEXT NOT NULL,
+ price REAL
+);</textarea>
+  <button class="primary" onclick="runSQL()">Run SQL</button>
+  <div class="output" id="sqlResult">Database is not connected. SQL execution will be enabled after backend setup.</div>
+ </div>
+ <div class="card">
+  <h3>Database Tables</h3>
+  <div class="muted">Tables will appear here after connecting a database.</div>
+ </div>
+</section>
+
+<!-- PHASE 4 -->
+<section class="page" id="terminal">
+ <h2>Terminal</h2>
+ <p class="sub">Phase 4 · Command line workspace.</p>
+ <div class="card">
+  <div class="badge">Terminal interface only · Real execution not connected</div>
+  <label>Command</label>
+  <input id="command" placeholder="Example: npm install">
+  <button class="primary" onclick="runCommand()">Run Command</button>
+  <div class="output" id="terminalOutput">SIMHA AI Terminal
+Real isolated runner will be connected in Phase 4.</div>
+ </div>
+ <div class="card">
+  <h3>Security</h3>
+  <p class="muted">Commands must run in an isolated, resource-limited environment. Never execute user code inside the main API Worker.</p>
+ </div>
+</section>
+
+<section class="page" id="packages">
+ <h2>Package Manager</h2>
+ <p class="sub">Phase 4 · Project dependencies.</p>
+ <div class="card">
+  <label>Package Name</label>
+  <input id="packageName" placeholder="Example: react">
+  <div class="row">
+   <button class="primary" onclick="packageAction('install')">Install</button>
+   <button onclick="packageAction('remove')">Remove</button>
+  </div>
+  <div class="output" id="packageOutput">Package manager is not connected to a real project environment yet.</div>
+ </div>
+</section>
+
+<!-- PHASE 5 -->
+<section class="page" id="testing">
+ <h2>Automatic Testing</h2>
+ <p class="sub">Phase 5 · Test project behavior and quality.</p>
+ <div class="card">
+  <h3>Test Suite</h3>
+  <button class="primary" onclick="runTests()">Run Demo Checks</button>
+  <div class="output" id="testOutput">No tests executed.</div>
+  <p class="muted">Real browser automation and unit testing will be integrated later.</p>
+ </div>
+</section>
+
+<section class="page" id="debug">
+ <h2>AI Debugging</h2>
+ <p class="sub">Phase 5 · Find and fix code errors.</p>
+ <div class="card">
+  <label>Error message or problem</label>
+  <textarea id="bugText" placeholder="Paste your error message here..."></textarea>
+  <button class="primary" onclick="debugAI()">Ask AI to Debug</button>
+  <div class="output" id="debugOutput">Debugging assistant is ready for AI connection.</div>
+ </div>
+</section>
+
+<!-- PHASE 6 -->
+<section class="page" id="github">
+ <h2>GitHub Integration</h2>
+ <p class="sub">Phase 6 · Repository and source control.</p>
+ <div class="card">
+  <label>Repository URL</label>
+  <input id="repoUrl" value="https://github.com/narasimhaappdeveloper-hue/simha-ai-developer-studio">
+  <label>Branch</label>
+  <input id="branch" value="main">
+  <button class="primary" onclick="githubInfo()">Check Repository Details</button>
+  <div class="output" id="githubOutput">GitHub API authentication and file sync will be connected later.</div>
+ </div>
+</section>
+
+<section class="page" id="deploy">
+ <h2>Deployment Center</h2>
+ <p class="sub">Phase 6 · Publish your application.</p>
+ <div class="card">
+  <label>Deployment Provider</label>
+  <select id="provider"><option>Cloudflare Workers</option><option>Cloudflare Pages</option><option>Vercel</option><option>GitHub Pages</option></select>
+  <label>Project Name</label>
+  <input id="deployName" value="simha-ai-project">
+  <button class="primary" onclick="deployInfo()">Prepare Deployment</button>
+  <div class="output" id="deployOutput">Deployment credentials and build pipeline are not connected.</div>
+ </div>
+</section>
+
+<!-- PHASE 7 -->
+<section class="page" id="android">
+ <h2>Android App / APK Builder</h2>
+ <p class="sub">Phase 7 · Prepare web projects for Android packaging.</p>
+ <div class="card">
+  <label>Application Name</label>
+  <input id="appName" placeholder="My Android App">
+  <label>Package ID</label>
+  <input id="appId" placeholder="com.example.myapp">
+  <label>App Version</label>
+  <input id="appVersion" value="1.0.0">
+  <button class="primary" onclick="apkInfo()">Prepare Android Build</button>
+  <div class="output" id="apkOutput">Android build service is not connected. APK generation is not available in this frontend yet.</div>
+ </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const starter = `<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My SIMHA App</title>
+<style>
+body{font-family:Arial;padding:25px;background:#f1f5f9}
+main{max-width:600px;margin:auto;background:white;padding:25px;border-radius:14px}
+button{background:#2563eb;color:white;padding:10px;border:0;border-radius:7px}
+</style>
+</head>
+<body>
+<main>
+<h1>Welcome to SIMHA AI</h1>
+<p>Your application preview is working.</p>
+<button onclick="alert('Working!')">Test Button</button>
+</main>
+</body>
+</html>`;
+
+let files = JSON.parse(localStorage.getItem("simha_studio_files") || "null") || {
+ "index.html": starter,
+ "style.css": "body { font-family: Arial; }",
+ "app.js": "console.log('SIMHA AI Studio ready');"
+};
+let activeFile = "index.html";
+
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelector('[data-page="'+id+'"]').classList.add("active");
+ if(id==="preview") runPreview();
+}
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+function persist(){
+ localStorage.setItem("simha_studio_files",JSON.stringify(files));
+}
+function renderFiles(){
+ const box=document.getElementById("fileList");
+ box.innerHTML="";
+ Object.keys(files).forEach(name=>{
+  const b=document.createElement("button");
+  b.textContent=(name===activeFile?"● ":"")+name;
+  b.onclick=()=>selectFile(name);
+  box.appendChild(b);
+ });
+}
+function selectFile(name){
+ files[activeFile]=document.getElementById("code").value;
+ activeFile=name;
+ document.getElementById("code").value=files[name];
+ document.getElementById("activeFile").textContent=name;
+ renderFiles();
+}
+function saveCode(){
+ files[activeFile]=document.getElementById("code").value;
+ persist();
+ document.getElementById("connection").textContent="● Saved locally";
+}
+function newFile(){
+ const name=document.getElementById("newFileName").value.trim();
+ if(!name)return alert("Enter a file name");
+ if(files[name])return alert("File already exists");
+ files[name]="";
+ document.getElementById("newFileName").value="";
+ selectFile(name);persist();renderFiles();
+}
+function runPreview(){
+ saveCode();
+ const html=files["index.html"]||"<h2>Create index.html first</h2>";
+ document.getElementById("livePreview").srcdoc=html;
+}
+function downloadCurrent(){
+ saveCode();
+ const blob=new Blob([files[activeFile]],{type:"text/plain"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=activeFile;a.click();
+ URL.revokeObjectURL(a.href);
+}
+function downloadProject(){
+ saveCode();
+ alert("Download files one by one using Download File. ZIP export will be added later.");
+}
+function addMsg(text,type){
+ const d=document.createElement("div");
+ d.className="msg "+(type||"");
+ d.textContent=text;
+ const box=document.getElementById("messages");
+ box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+async function askAI(message){
+ const response=await fetch("/api/chat",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+   message:message,
+   activeFile:activeFile,
+   files:files
+  })
+ });
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||"AI request failed");
+ return data.reply||"Empty AI response";
+}
+async function sendAI(){
+ const prompt=document.getElementById("prompt");
+ const message=prompt.value.trim();if(!message)return;
+ prompt.value="";addMsg(message,"user");
+ try{addMsg(await askAI(message),"");}
+ catch(e){addMsg("AI connection error: "+e.message,"");}
+}
+async function editWithAI(){
+ const q=document.getElementById("editPrompt").value.trim();
+ if(!q)return;
+ try{
+  const answer=await askAI("Suggest code changes for "+activeFile+
+   ". User request: "+q+
+   ". Current code:\n"+document.getElementById("code").value+
+   "\nReturn suggestions and complete replacement code if appropriate.");
+  document.getElementById("editResult").textContent=answer;
+ }catch(e){document.getElementById("editResult").textContent=e.message;}
+}
+async function debugAI(){
+ const q=document.getElementById("bugText").value.trim();
+ if(!q)return;
+ try{document.getElementById("debugOutput").textContent=await askAI("Debug this problem: "+q+
+  "\nCurrent file: "+activeFile+"\nCode:\n"+document.getElementById("code").value);}
+ catch(e){document.getElementById("debugOutput").textContent=e.message;}
+}
+async function testAPI(){
+ const url=document.getElementById("apiUrl").value.trim();
+ if(!url)return;
+ try{
+  const method=document.getElementById("method").value;
+  const options={method,headers:{"Content-Type":"application/json"}};
+  if(!["GET","DELETE"].includes(method))options.body=document.getElementById("apiBody").value;
+  const r=await fetch(url,options);
+  document.getElementById("apiResult").textContent="HTTP "+r.status+"\n"+(await r.text());
+ }catch(e){document.getElementById("apiResult").textContent="Request failed: "+e.message;}
+}
+function runSQL(){
+ document.getElementById("sqlResult").textContent=
+ "Database is not connected. This SQL has NOT been executed.\n\n"+
+ document.getElementById("sql").value;
+}
+function runCommand(){
+ const c=document.getElementById("command").value.trim();
+ document.getElementById("terminalOutput").textContent=
+ "Command received: "+c+
+ "\nNo command was executed. A secure isolated terminal runner must be connected first.";
+}
+function packageAction(action){
+ const name=document.getElementById("packageName").value.trim();
+ document.getElementById("packageOutput").textContent=
+ "Requested action: "+action+" "+name+
+ "\nNo package was installed or removed. Package manager backend is not connected.";
+}
+function runTests(){
+ document.getElementById("testOutput").textContent=
+ "Frontend demo checks:\n"+
+ "✓ Workspace loaded\n"+
+ "✓ Navigation available\n"+
+ "✓ Project files loaded\n"+
+ "✓ Code editor available\n"+
+ "✓ Preview frame available\n"+
+ "\nThese are interface checks only, not automated application tests.";
+}
+function githubInfo(){
+ document.getElementById("githubOutput").textContent=
+ "Repository URL: "+document.getElementById("repoUrl").value+
+ "\nBranch: "+document.getElementById("branch").value+
+ "\nGitHub authentication and sync are not connected.";
+}
+function deployInfo(){
+ document.getElementById("deployOutput").textContent=
+ "Provider: "+document.getElementById("provider").value+
+ "\nProject: "+document.getElementById("deployName").value+
+ "\nDeployment has NOT started. Deployment integration is pending.";
+}
+function apkInfo(){
+ document.getElementById("apkOutput").textContent=
+ "App: "+document.getElementById("appName").value+
+ "\nPackage: "+document.getElementById("appId").value+
+ "\nVersion: "+document.getElementById("appVersion").value+
+ "\nAPK has NOT been generated. Android build service is pending.";
+}
+document.getElementById("code").value=files[activeFile];
+document.getElementById("activeFile").textContent=activeFile;
+renderFiles();
+runPreview();
+(async()=>{
+ try{
+  const r=await fetch("/api/health");
+  const d=await r.json();
+  document.getElementById("connection").textContent=
+   d.success?"● API Online":"● API Not Ready";
+ }catch(e){
+  document.getElementById("connection").textContent="● Frontend Only";
+ }
+})();
+</script>
+</body>
+</html>
